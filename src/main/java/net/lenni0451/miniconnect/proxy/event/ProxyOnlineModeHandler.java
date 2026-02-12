@@ -2,6 +2,7 @@ package net.lenni0451.miniconnect.proxy.event;
 
 import net.lenni0451.lambdaevents.EventHandler;
 import net.lenni0451.miniconnect.Main;
+import net.lenni0451.miniconnect.utils.GeyserAPI;
 import net.lenni0451.miniconnect.utils.UUIDUtils;
 import net.raphimc.viaproxy.ViaProxy;
 import net.raphimc.viaproxy.plugins.events.ShouldVerifyOnlineModeEvent;
@@ -20,6 +21,10 @@ public class ProxyOnlineModeHandler {
     @EventHandler
     public void onShouldVerifyOnlineMode(final ShouldVerifyOnlineModeEvent event) {
         UUID uuid = event.getProxyConnection().getGameProfile().getId();
+        if (GeyserAPI.isGeyserPlayer(uuid)) {
+            event.setCancelled(true); // Bedrock players may not have Java online-mode auth available
+            return;
+        }
         if (Main.getInstance().getStateRegistry().getVerificationQueue().contains(uuid)) {
             event.setCancelled(false); //Enforce online mode verification
         } else {
